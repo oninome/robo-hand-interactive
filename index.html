@@ -10,6 +10,7 @@
 html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:#0A0A0A}
 body{margin:0;color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:#0A0A0A}
 section{position:relative;min-height:100vh;min-height:100svh;scroll-snap-align:start;overflow:hidden}
+#s0{background:#0A0A0A;min-height:0;display:block}#f0{display:block;width:100%;height:100vh;border:0;background:#0A0A0A}.nx0{display:flex;justify-content:center;padding:0 0 44px;margin-top:-8px}.nx0 .next{text-decoration:none;font-size:13px;border-radius:999px;margin:0}
 #s1{background:radial-gradient(1100px 700px at 72% 38%,rgba(107,136,255,.16),transparent 62%),radial-gradient(900px 600px at 18% 85%,rgba(0,255,204,.10),transparent 60%),#0A0A0A;height:100vh;height:100svh}
 #s2{background:radial-gradient(900px 600px at 80% 20%,rgba(0,255,204,.09),transparent 60%),radial-gradient(1000px 700px at 10% 90%,rgba(107,136,255,.14),transparent 62%),#0A0A0A;padding:92px 28px 56px;display:flex;align-items:center}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -70,9 +71,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 </style></head><body>
 <div id="load">Loading 3D models…</div>
 
+<section id="s0">
+ <iframe id="f0" src="timeline.html" title="Robo_Hand, 2D closing sequence" scrolling="no"></iframe>
+ <div class="nx0"><a class="next" href="#s1">Same hand, now in 3D ↓</a></div>
+</section>
+
 <section id="s1">
  <div id="w1" style="position:absolute;inset:0"><canvas id="c1"></canvas></div>
- <div class="ui top"><div class="brand"><svg viewBox="0 0 120 120"><path d="M83.942 78.461V103.843L61.96 116.535V91.155L83.942 78.461ZM61.961 63.461L81.942 74.997L61.961 86.535V63.461ZM109.921 33.462V58.842L85.942 72.688L63.96 59.997L109.921 33.462ZM61.96 3.464L107.92 29.999L85.942 42.689L61.96 28.843V3.464ZM10 63.461L57.961 91.155V116.536L10 88.846V63.461ZM57.961 33.461V58.842L33.981 72.688L11.999 59.997L57.961 33.461ZM35.982 18.463L55.961 29.998L35.982 41.534V18.463ZM57.96 3.464V26.534L37.982 14.999L57.96 3.464Z" fill="#fff"/></svg>Gianluca Magurno</div><div class="tag"><span class="dot"></span>Robo_Hand · interactive 3D</div></div>
+ <div class="ui top"><div class="brand"><svg viewBox="0 0 120 120"><path d="M60 8 104 33V87L60 112 16 87V33Z" fill="none" stroke="url(#lgb)" stroke-width="9" stroke-linejoin="round"/><path d="M16 33 60 58 104 33M60 58V112" fill="none" stroke="url(#lgb)" stroke-width="9" stroke-linejoin="round"/><defs><linearGradient id="lgb" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#00FFCC"/><stop offset="1" stop-color="#6B88FF"/></linearGradient></defs></svg>Gianluca Magurno</div><div class="tag"><span class="dot"></span>Robo_Hand · interactive 3D</div></div>
  <div class="ui title"><h1>Robo_Hand,<br><em>from every side.</em></h1>
   <p class="sub">22-DOF humanoid dexterous hand. Converted from CAD, animated and rendered in Blender. Rotate it, zoom in, pull it apart. The wireframe shows visible edges only.</p></div>
  <div class="ui" id="xp"><span id="la" class="a">Assembled</span><input id="xr" type="range" min="0" max="1000" value="0" aria-label="Explode the hand"><span id="le">Exploded</span><button id="xplay">Explode</button></div>
@@ -95,7 +101,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div id="fing"></div>
     <div class="row" style="margin-top:16px"><button id="pp" class="on" style="flex:1">Pause</button><button id="rs" style="flex:1;border:1px solid rgba(255,255,255,.14)">Reset</button></div>
    </div>
-   <div class="foot">Animate = follows the animation · Open / Closed = held still and left out of it. <a href="timeline.html">2D timeline version</a></div>
+   <div class="foot">Animate = follows the animation · Open / Closed = held still and left out of it. <a href="#s0">2D version, at the top</a></div>
   </div>
   <div class="card" id="w2"><canvas id="c2"></canvas>
    <div class="chip tag"><span class="dot"></span>Live rig · 16 joints</div>
@@ -4441,6 +4447,8 @@ xp.onclick=()=>{const from=T,to=T>.5?0:1;anim={from,to,t0:performance.now(),dur:
 document.querySelectorAll('#bar [data-m]').forEach(b=>b.onclick=()=>{A.mode(b.dataset.m);document.querySelectorAll('#bar [data-m]').forEach(x=>x.classList.toggle('on',x===b))});
 const rotB=document.getElementById('rot');rotB.onclick=()=>{A.auto=!A.auto;rotB.classList.toggle('on',A.auto)};
 document.getElementById('reset').onclick=resetA;
+(function(){const f=document.getElementById('f0');const fit=()=>{try{const d=f.contentDocument;if(d&&d.documentElement){f.style.height=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)+'px'}}catch(e){}};
+ f.addEventListener('load',()=>{fit();try{new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}});addEventListener('resize',fit)})();
 document.getElementById('next').onclick=()=>document.getElementById('s2').scrollIntoView({behavior:'smooth'});
 
 /* ---------- Stage 2: articulated hand ---------- */
