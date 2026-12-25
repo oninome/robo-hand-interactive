@@ -4459,7 +4459,8 @@ const FING=[['thumb','Thumb',['JNT_Pollice_CMC_Opposizione','JNT_Pollice_Base','
  ['ring','Ring',['JNT_Anulare_MCP__NAUO200','JNT_Anulare_PIP','JNT_Anulare_DIP']],
  ['pinky','Pinky',['JNT_Mignolo_MCP__NAUO201','JNT_Mignolo_PIP','JNT_Mignolo_DIP']]];
 const JM=Object.assign({},JMAX); // per-joint maximum angles (deg)
-JM.JNT_Mignolo_MCP__NAUO201=12;JM.JNT_Mignolo_PIP=40;JM.JNT_Mignolo_DIP=20; // pinky stops earlier: its links are shorter and would otherwise cross each other
+// The rig was exported mid-animation: pinky fully closed, ring finger 42.5% closed. This share is taken out at load so that rest = open hand.
+const BAKED={pinky:1,ring:.425};
 const fstate=FING.map(()=>'anim');const cur=FING.map(()=>0);
 const WP=new THREE.Vector3(),wristParW=new THREE.Matrix4(),wristParInv=new THREE.Matrix4(),wristRestM=new THREE.Matrix4(),mT1=new THREE.Matrix4(),mT2=new THREE.Matrix4(),mR=new THREE.Matrix4(),mX=new THREE.Matrix4();let swayA=0,amode='wave',speed=1,playing=true,tt=0,wrist=null,wristRest=null,wristPar=null,N=new THREE.Vector3(0,0,1),joints=[];
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion(),qd=new THREE.Quaternion();
@@ -4473,16 +4474,13 @@ function target(fi,u){ // animation closure 0..1 for finger fi at cycle phase u
 const p2=fetchGLB('hand_rig.glb').then(parseGLB).then(g=>{
  const root=g.scene;B.pivot.add(root);root.updateMatrixWorld(true);
  B.style(root,v=>(v.y-B.y0)/(B.y1-B.y0));
- joints=FING.map(f=>f[2].map(n=>{const node=root.getObjectByName(n);return{name:n,node,rest:node.quaternion.clone()}}));
+ joints=FING.map(f=>f[2].map(n=>{const node=root.getObjectByName(n);const b=BAKED[f[0]];if(b)node.quaternion.multiply(qa.setFromAxisAngle(AX,-rad(JM[n])*b));return{name:n,node,rest:node.quaternion.clone()}}));
  wrist=root.getObjectByName('JNT_Polso_Flessione__NAUO1');wristRest=wrist.quaternion.clone();wristPar=wrist.parent;
  // the wrist fork (tube frame with side arms) swings together with the hand; keep its world pose when re-parenting
  root.updateMatrixWorld(true);wrist.attach(root.getObjectByName('NAUO240'));root.updateMatrixWorld(true);
- // the two pegs that sat on the pinky's proximal link stay with it (they used to hang in mid-air when the finger moved)
- {const mc=root.getObjectByName('JNT_Mignolo_MCP__NAUO201');['NAUO293','NAUO294'].forEach(n=>mc.attach(root.getObjectByName(n)));
-  // two more pinky bolts were filed under the wrong joint in the CAD: one sat on the distal link, one on the middle link
+ {// two pinky bolts were filed under the wrong joint in the CAD: one sat on the distal link, one on the middle link
   root.getObjectByName('JNT_Mignolo_DIP').attach(root.getObjectByName('NAUO300'));root.getObjectByName('JNT_Mignolo_PIP').attach(root.getObjectByName('NAUO298'));
-  // ...and they were also placed away from their seats (one hung in mid-air beside the finger): seat them exactly like the ring finger's twin parts
-  [['NAUO300','NAUO326'],['NAUO298','NAUO328']].forEach(([m,t])=>{const o=root.getObjectByName(m),r=root.getObjectByName(t);o.position.copy(r.position);o.quaternion.copy(r.quaternion);o.scale.copy(r.scale);o.updateMatrix()});root.updateMatrixWorld(true)}
+  root.updateMatrixWorld(true)}
  // orientation: forearm axis U up, palm normal toward the camera
  const wp=new THREE.Vector3(),mp=new THREE.Vector3(),d0=new THREE.Vector3(),d1=new THREE.Vector3();
  wrist.getWorldPosition(wp);joints[2][0].node.getWorldPosition(mp);const U=mp.clone().sub(wp).normalize();
